@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${formTitle})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="page-header">
+                <div>
+                    <a class="text-decoration-none small" th:href="@{/exercises}">&larr; Back to exercises</a>
+                    <h1 class="page-title" th:text="${formTitle}">Exercise</h1>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <form th:action="${formAction}" th:object="${form}" method="post">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="name" th:field="*{name}"
+                                   placeholder="e.g. Incline Dumbbell Press">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}"
+                                 th:errors="*{name}"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="muscleGroup" class="form-label">Muscle group</label>
+                                <select class="form-select" id="muscleGroup" th:field="*{muscleGroup}">
+                                    <option value="">Select…</option>
+                                    <option th:each="mg : ${muscleGroups}" th:value="${mg}" th:text="${mg.label}">Muscle</option>
+                                </select>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('muscleGroup')}"
+                                     th:errors="*{muscleGroup}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" id="category" th:field="*{category}">
+                                    <option value="">Select…</option>
+                                    <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}">Category</option>
+                                </select>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('category')}"
+                                     th:errors="*{category}"></div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" rows="3" th:field="*{description}"
+                                      placeholder="Optional description…"></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('description')}"
+                                 th:errors="*{description}"></div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-4">Save</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/exercises}">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+</body>
+</html>

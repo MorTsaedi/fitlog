@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Routines')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Routines</h1>
+            <p class="page-subtitle">Reusable workout templates. Start one to jump straight into a session.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">New routine</div>
+                <div class="card-body">
+                    <form th:action="@{/routines}" th:object="${form}" method="post">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="name" th:field="*{name}"
+                                   placeholder="e.g. Push day, 3-day split">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}"
+                                 th:errors="*{name}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Create routine</button>
+                    </form>
+                    <p class="form-text mt-3 mb-0">Tip: you can also save any workout as a routine from its detail page.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="row g-3">
+                <div class="col-md-6" th:each="r : ${routines}">
+                    <div class="card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title fw-bold mb-0" th:text="${r.name}">Routine</h5>
+                                <form th:action="@{/routines/{id}/delete(id=${r.id})}" method="post"
+                                      onsubmit="return confirm('Delete this routine?');">
+                                    <button class="btn btn-icon btn-outline-danger" type="submit" title="Delete">🗑️</button>
+                                </form>
+                            </div>
+                            <ul class="list-unstyled text-muted small mb-3 flex-grow-1">
+                                <li th:each="re : ${r.routineExercises}" class="py-1 border-bottom"
+                                    th:text="${re.exercise.name}">Exercise</li>
+                                <li th:if="${r.routineExercises.isEmpty()}" class="py-1">No exercises yet.</li>
+                            </ul>
+                            <form th:action="@{/routines/{id}/start(id=${r.id})}" method="post">
+                                <button class="btn btn-primary w-100" type="submit"
+                                        th:disabled="${r.routineExercises.isEmpty()}">Start workout</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12" th:if="${routines.isEmpty()}">
+                    <div class="card">
+                        <div class="empty-state">
+                            <span class="empty-icon">📋</span>
+                            <h3>No routines yet</h3>
+                            <p>Create a routine, or save one of your workouts as a template.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+</body>
+</html>

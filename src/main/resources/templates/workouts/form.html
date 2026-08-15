@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${formTitle})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="page-header">
+                <div>
+                    <a class="text-decoration-none small" th:href="@{/workouts}">&larr; Back to workouts</a>
+                    <h1 class="page-title" th:text="${formTitle}">Workout</h1>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <form th:action="${formAction}" th:object="${form}" method="post">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Title</label>
+                            <input type="text" class="form-control" id="title" th:field="*{title}"
+                                   placeholder="e.g. Push day">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('title')}"
+                                 th:errors="*{title}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="workoutDate" class="form-label">Date</label>
+                            <input type="date" class="form-control" id="workoutDate" th:field="*{workoutDate}">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('workoutDate')}"
+                                 th:errors="*{workoutDate}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" rows="4" th:field="*{notes}"
+                                      placeholder="How did it feel? Optional…"></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('notes')}"
+                                 th:errors="*{notes}"></div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="durationMinutes" class="form-label">Duration (minutes)
+                                <span class="text-muted fw-normal">— optional</span></label>
+                            <input type="number" min="1" max="1440" class="form-control" id="durationMinutes"
+                                   th:field="*{durationMinutes}" placeholder="e.g. 60">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('durationMinutes')}"
+                                 th:errors="*{durationMinutes}"></div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-4">Save</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/workouts}">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+</body>
+</html>

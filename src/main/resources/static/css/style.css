@@ -1,0 +1,608 @@
+/* ============================================================
+   FitLog design system
+   ============================================================ */
+
+:root {
+    --brand: #4f46e5;
+    --brand-strong: #4338ca;
+    --brand-soft: #eef2ff;
+    --accent: #10b981;
+    --accent-strong: #059669;
+    --accent-soft: #ecfdf5;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e6e9f2;
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --surface-2: #f1f3f9;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.35);
+    --radius: 14px;
+
+    --bs-primary: var(--brand);
+    --bs-primary-rgb: 79, 70, 229;
+    --bs-body-bg: var(--bg);
+    --bs-body-color: var(--ink);
+    --bs-border-color: var(--line);
+    --bs-emphasis-color: var(--ink);
+    --bs-link-color: var(--brand);
+    --bs-link-hover-color: var(--brand-strong);
+    --bs-secondary-bg: var(--surface-2);
+    --bs-tertiary-bg: var(--surface-2);
+}
+
+[data-bs-theme="dark"] {
+    --brand: #818cf8;
+    --brand-strong: #a5b4fc;
+    --brand-soft: #1e1b4b;
+    --accent: #34d399;
+    --accent-strong: #6ee7b7;
+    --accent-soft: #052e2b;
+    --danger: #f87171;
+    --warn: #fbbf24;
+    --ink: #e2e8f0;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --bg: #0b1220;
+    --surface: #101a2e;
+    --surface-2: #16233c;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow: 0 12px 34px -18px rgba(0, 0, 0, 0.7);
+
+    --bs-primary: var(--brand);
+    --bs-primary-rgb: 129, 140, 248;
+    --bs-body-bg: var(--bg);
+    --bs-body-color: var(--ink);
+    --bs-border-color: var(--line);
+    --bs-emphasis-color: var(--ink);
+    --bs-link-color: var(--brand);
+    --bs-link-hover-color: var(--brand-strong);
+    --bs-secondary-bg: var(--surface-2);
+    --bs-tertiary-bg: var(--surface-2);
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* ---------- Navbar ---------- */
+.app-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+}
+
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--brand), var(--accent));
+    box-shadow: 0 4px 12px -4px var(--brand);
+}
+
+.brand-name {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.navbar .nav-link {
+    color: var(--muted);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.45rem 0.85rem;
+}
+
+.navbar .nav-link:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+}
+
+.navbar .nav-link.active {
+    color: var(--brand);
+    background: var(--brand-soft);
+}
+
+.theme-toggle {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.theme-toggle:hover {
+    background: var(--surface-2);
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+    text-transform: uppercase;
+}
+
+/* ---------- Page scaffolding ---------- */
+.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1.75rem 0 1.5rem;
+    flex-wrap: wrap;
+}
+
+.page-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 0;
+}
+
+.page-subtitle {
+    color: var(--muted);
+    margin: 0.25rem 0 0;
+    font-size: 0.95rem;
+}
+
+.section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 0.75rem;
+}
+
+/* ---------- Cards ---------- */
+.card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--line);
+    font-weight: 700;
+    padding: 1rem 1.25rem;
+}
+
+/* ---------- Stat cards ---------- */
+.stat-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    padding: 1.1rem 1.25rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.stat-icon {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.stat-icon.indigo { background: var(--brand-soft); }
+.stat-icon.emerald { background: var(--accent-soft); }
+.stat-icon.amber { background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.stat-icon.rose { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+
+.stat-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+    border: none;
+    box-shadow: 0 6px 16px -8px var(--brand);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
+    box-shadow: 0 8px 20px -8px var(--brand);
+}
+
+.btn-outline-secondary {
+    border-color: var(--line);
+    color: var(--muted);
+}
+
+.btn-outline-secondary:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+    border-color: var(--line);
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 8px;
+    line-height: 1;
+}
+
+/* ---------- Forms ---------- */
+.form-label {
+    font-weight: 600;
+    font-size: 0.88rem;
+    margin-bottom: 0.4rem;
+}
+
+.form-control,
+.form-select {
+    border-radius: 10px;
+    border-color: var(--line);
+    background-color: var(--surface);
+    color: var(--ink);
+    padding: 0.55rem 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 0.22rem color-mix(in srgb, var(--brand) 18%, transparent);
+    background-color: var(--surface);
+}
+
+textarea.form-control {
+    resize: vertical;
+}
+
+.form-text {
+    color: var(--muted);
+}
+
+/* ---------- Tables ---------- */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ink);
+    --bs-table-border-color: var(--line);
+    --bs-table-hover-bg: var(--surface-2);
+    --bs-table-hover-color: var(--ink);
+    color: var(--ink);
+}
+
+.table thead th {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    padding: 0.75rem 0.75rem;
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 0.8rem 0.75rem;
+}
+
+/* ---------- Badges ---------- */
+.badge {
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.4em 0.7em;
+}
+
+.badge-soft {
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.badge-soft.emerald {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+}
+
+[data-bs-theme="dark"] .badge-soft {
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+/* ---------- Alerts (flash) ---------- */
+.alert {
+    border-radius: 12px;
+    border: none;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+}
+
+.alert-danger {
+    background: color-mix(in srgb, var(--danger) 14%, transparent);
+    color: var(--danger);
+}
+
+/* ---------- Empty states ---------- */
+.empty-state {
+    text-align: center;
+    padding: 3.5rem 1rem;
+    color: var(--muted);
+}
+
+.empty-state .empty-icon {
+    font-size: 2.4rem;
+    display: block;
+    margin-bottom: 0.75rem;
+}
+
+.empty-state h3 {
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+}
+
+/* ---------- Workout list items ---------- */
+.workout-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.15s ease;
+}
+
+.workout-item:last-child {
+    border-bottom: none;
+}
+
+.workout-item:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+}
+
+.workout-item .day-chip {
+    flex: 0 0 auto;
+    width: 52px;
+    text-align: center;
+    border-radius: 12px;
+    padding: 0.4rem 0.25rem;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+}
+
+.workout-item .day-chip .day {
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.workout-item .day-chip .mon {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* ---------- Chart ---------- */
+.chart-card {
+    padding: 1.25rem;
+}
+
+.chart-card canvas {
+    max-height: 260px;
+}
+
+/* ---------- Auth pages ---------- */
+.auth-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: stretch;
+}
+
+.auth-panel {
+    flex: 1;
+    display: none;
+    background: radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--brand) 22%, transparent), transparent),
+        radial-gradient(900px 500px at 110% 110%, color-mix(in srgb, var(--accent) 20%, transparent), transparent),
+        var(--surface);
+    color: var(--ink);
+    padding: 3rem;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.auth-panel h1 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-size: 2rem;
+}
+
+.auth-panel .feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+}
+
+.auth-panel .feature-list li {
+    display: flex;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+@media (min-width: 992px) {
+    .auth-panel {
+        display: flex;
+    }
+    .auth-card {
+        margin: auto 6rem auto 4rem;
+    }
+}
+
+/* ---------- Footer ---------- */
+.app-footer {
+    border-top: 1px solid var(--line);
+    padding: 1.25rem 0;
+    margin-top: 3rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* ---------- Misc ---------- */
+.text-muted {
+    color: var(--muted) !important;
+}
+
+.mono {
+    font-variant-numeric: tabular-nums;
+}
+
+.search-input {
+    max-width: 340px;
+}
+
+.filter-select {
+    max-width: 220px;
+}
+
+.link-plain {
+    color: inherit;
+    text-decoration: none;
+}
+
+.link-plain:hover {
+    color: var(--brand);
+}
+
+.set-row-actions form {
+    display: inline;
+}
+
+.gap-1\.5 {
+    gap: 0.375rem !important;
+}
+
+/* ---------- Heatmap ---------- */
+.heatmap {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+}
+
+.heatmap-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.heatmap-cell {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    transition: background 0.15s ease;
+}
+
+.heatmap-cell.active {
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+/* ---------- Rest timer ---------- */
+.rest-timer {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    z-index: 1080;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.rest-timer .rest-time {
+    font-size: 1.6rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}

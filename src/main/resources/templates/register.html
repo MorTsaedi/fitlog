@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Create account')}"></head>
+<body>
+<div class="auth-shell">
+    <aside class="auth-panel">
+        <div>
+            <a class="navbar-brand d-flex align-items-center gap-2 mb-4" th:href="@{/}">
+                <span class="brand-mark">🏋️</span>
+                <span class="brand-name">FitLog</span>
+            </a>
+            <h1>Start your training<br>journal today.</h1>
+            <ul class="feature-list">
+                <li><span>✅</span> Log workouts, sets, and volume in seconds</li>
+                <li><span>📈</span> Visualize progress and personal records</li>
+                <li><span>📚</span> Keep your own exercise library</li>
+            </ul>
+        </div>
+        <div class="text-muted small">© 2026 FitLog</div>
+    </aside>
+
+    <main class="flex-fill d-flex align-items-center p-4">
+        <div class="auth-card">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="fw-bold mb-1">Create your account</h2>
+                <p class="text-muted mb-4">Free forever. Start logging in a minute.</p>
+
+                <form th:action="@{/register}" th:object="${form}" method="post">
+                    <div class="mb-3">
+                        <label for="displayName" class="form-label">Display name</label>
+                        <input type="text" class="form-control" id="displayName" th:field="*{displayName}"
+                               placeholder="e.g. Alex">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('displayName')}"
+                             th:errors="*{displayName}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" th:field="*{email}"
+                               placeholder="you@example.com">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}"
+                             th:errors="*{email}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" th:field="*{password}"
+                               placeholder="8+ characters">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}"
+                             th:errors="*{password}"></div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="confirmPassword" class="form-label">Confirm password</label>
+                        <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}"
+                               placeholder="Repeat your password">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}"
+                             th:errors="*{confirmPassword}"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Create account</button>
+                </form>
+
+                <p class="text-center mt-4 mb-0">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+</body>
+</html>

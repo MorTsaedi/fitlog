@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${workout.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-header">
+        <div>
+            <a class="text-decoration-none small" th:href="@{/workouts}">&larr; Back to workouts</a>
+            <h1 class="page-title" th:text="${workout.title}">Workout</h1>
+            <p class="page-subtitle">
+                <span th:text="${#temporals.format(workout.workoutDate, 'EEEE, MMMM d, yyyy')}">Date</span>
+                <span th:if="${workout.durationMinutes != null}"> &middot; ⏱ <span th:text="${workout.durationMinutes} + ' min'"></span></span>
+                <span th:if="${workout.notes}"> &middot; <span th:text="${workout.notes}"></span></span>
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <form th:action="@{/routines/from-workout/{id}(id=${workout.id})}" method="post">
+                <input type="hidden" name="name" th:value="${workout.title}">
+                <button class="btn btn-outline-secondary" type="submit" title="Save as a reusable routine">📋 Save as routine</button>
+            </form>
+            <a class="btn btn-outline-secondary" th:href="@{/workouts/{id}/edit(id=${workout.id})}">Edit</a>
+            <form th:action="@{/workouts/{id}/delete(id=${workout.id})}" method="post"
+                  onsubmit="return confirm('Delete this workout?');">
+                <button class="btn btn-outline-danger" type="submit">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <span class="stat-icon indigo">🏋️</span>
+                <div>
+                    <div class="stat-value mono" th:text="${workout.workoutExercises.size()}">0</div>
+                    <div class="stat-label">Exercises</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <span class="stat-icon emerald">⚖️</span>
+                <div>
+                    <div class="stat-value mono"
+                         th:text="${T(com.fitlog.util.Fmt).num(workout.totalVolume())} + ' kg'">0 kg</div>
+                    <div class="stat-label">Total volume</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <span class="stat-icon amber">🔁</span>
+                <div>
+                    <div class="stat-value mono" th:text="${totalSets}">0</div>
+                    <div class="stat-label">Total sets</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <span class="stat-icon rose">⏱️</span>
+                <div>
+                    <div class="stat-value mono"
+                         th:text="${workout.durationMinutes != null ? workout.durationMinutes + ' min' : '—'}">—</div>
+                    <div class="stat-label">Duration</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4" th:each="we : ${workout.workoutExercises}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <h5 class="card-title fw-bold mb-1" th:text="${we.exercise.name}">Exercise</h5>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="badge badge-soft" th:text="${we.exercise.muscleGroup.label}">Muscle</span>
+                        <span class="badge badge-soft emerald" th:text="${we.exercise.category.label}">Category</span>
+                        <span class="text-muted small mono"
+                              th:if="${lastSets != null && lastSets.get(we.exercise.id) != null}">
+                            Last: <strong th:text="${T(com.fitlog.util.Fmt).num(lastSets.get(we.exercise.id).weightKg)}"></strong> kg ×
+                            <strong th:text="${lastSets.get(we.exercise.id).reps}"></strong>
+                        </span>
+                    </div>
+                </div>
+                <div class="d-flex gap-1">
+                    <button class="btn btn-icon btn-outline-secondary" type="button" title="Start 90s rest"
+                            onclick="startRest(90)">⏱️</button>
+                    <form th:action="@{/workouts/{wid}/exercises/{weid}/move(wid=${workout.id}, weid=${we.id})}"
+                          method="post" class="d-inline">
+                        <input type="hidden" name="direction" value="up">
+                        <button class="btn btn-icon btn-outline-secondary" type="submit" title="Move up">↑</button>
+                    </form>
+                    <form th:action="@{/workouts/{wid}/exercises/{weid}/move(wid=${workout.id}, weid=${we.id})}"
+                          method="post" class="d-inline">
+                        <input type="hidden" name="direction" value="down">
+                        <button class="btn btn-icon btn-outline-secondary" type="submit" title="Move down">↓</button>
+                    </form>
+                    <form th:action="@{/workouts/{wid}/exercises/{weid}/delete(wid=${workout.id}, weid=${we.id})}"
+                          method="post" class="d-inline"
+                          onsubmit="return confirm('Remove this exercise from the workout?');">
+                        <button class="btn btn-icon btn-outline-danger" type="submit" title="Remove">✕</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-2">
+                    <thead>
+                    <tr>
+                        <th style="width: 12%">Set</th>
+                        <th style="width: 22%">Weight (kg)</th>
+                        <th style="width: 16%">Reps</th>
+                        <th style="width: 16%">RPE</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <th:block th:each="s : ${we.sets}">
+                        <tr>
+                            <td class="fw-semibold" th:text="${s.setNumber}">1</td>
+                            <td class="mono" th:text="${T(com.fitlog.util.Fmt).num(s.weightKg)}">0</td>
+                            <td class="mono" th:text="${s.reps}">0</td>
+                            <td class="mono text-muted" th:text="${s.rpe != null ? s.rpe : '—'}">—</td>
+                            <td class="text-end set-row-actions">
+                                <button class="btn btn-icon btn-outline-secondary" type="button"
+                                        th:attr="data-bs-target=${'#editSet-' + s.id}, data-bs-toggle='collapse'"
+                                        title="Edit set">✏️</button>
+                                <form th:action="@{/workouts/{wid}/exercises/{weid}/sets/{sid}/delete(wid=${workout.id}, weid=${we.id}, sid=${s.id})}"
+                                      method="post">
+                                    <button class="btn btn-icon btn-outline-danger" type="submit" title="Remove set">🗑️</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr class="collapse" th:id="${'editSet-' + s.id}">
+                            <td colspan="5" class="bg-body-tertiary">
+                                <form th:action="@{/workouts/{wid}/exercises/{weid}/sets/{sid}(wid=${workout.id}, weid=${we.id}, sid=${s.id})}"
+                                      method="post" class="row g-2 align-items-center">
+                                    <div class="col-3">
+                                        <input type="number" step="0.5" min="0" class="form-control form-control-sm"
+                                               name="weightKg" th:value="${T(com.fitlog.util.Fmt).num(s.weightKg)}" required>
+                                    </div>
+                                    <div class="col-3">
+                                        <input type="number" min="1" class="form-control form-control-sm"
+                                               name="reps" th:value="${s.reps}" required>
+                                    </div>
+                                    <div class="col-3">
+                                        <input type="number" min="1" max="10" class="form-control form-control-sm"
+                                               name="rpe" th:value="${s.rpe}" placeholder="RPE">
+                                    </div>
+                                    <div class="col-3 d-flex gap-1">
+                                        <button class="btn btn-sm btn-primary flex-fill" type="submit">Save</button>
+                                        <button class="btn btn-sm btn-outline-secondary" type="button"
+                                                th:attr="data-bs-target=${'#editSet-' + s.id}, data-bs-toggle='collapse'">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                    </th:block>
+                    <tr th:if="${we.sets.isEmpty()}">
+                        <td colspan="5" class="text-muted">No sets logged yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+                <span class="text-muted small mono"
+                      th:text="${T(com.fitlog.util.Fmt).num(we.totalVolume())} + ' kg volume'">0 kg volume</span>
+                <form th:action="@{/workouts/{wid}/exercises/{weid}/sets(wid=${workout.id}, weid=${we.id})}"
+                      method="post" class="row g-2">
+                    <div class="col-auto">
+                        <input type="number" step="0.5" min="0" class="form-control form-control-sm"
+                               name="weightKg" placeholder="Weight (kg)" style="width: 110px" required>
+                    </div>
+                    <div class="col-auto">
+                        <input type="number" min="1" class="form-control form-control-sm"
+                               name="reps" placeholder="Reps" style="width: 80px" required>
+                    </div>
+                    <div class="col-auto">
+                        <input type="number" min="1" max="10" class="form-control form-control-sm"
+                               name="rpe" placeholder="RPE" style="width: 70px">
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-sm btn-primary" type="submit">+ Add set</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Add exercise</div>
+        <div class="card-body">
+            <form th:action="@{/workouts/{id}/exercises(id=${workout.id})}" method="post"
+                  class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="exerciseSelect" class="form-label">Exercise</label>
+                    <select class="form-select" id="exerciseSelect" name="exerciseId" required>
+                        <option value="">Select exercise…</option>
+                        <option th:each="e : ${exercises}" th:value="${e.id}" th:text="${e.name}">Exercise</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="firstWeight" class="form-label">Weight (kg) <span class="text-muted fw-normal">— optional</span></label>
+                    <input type="number" step="0.5" min="0" class="form-control" id="firstWeight"
+                           name="weightKg" placeholder="0">
+                </div>
+                <div class="col-md-3">
+                    <label for="firstReps" class="form-label">Reps <span class="text-muted fw-normal">— optional</span></label>
+                    <input type="number" min="1" class="form-control" id="firstReps" name="reps" placeholder="0">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" type="submit">Add</button>
+                </div>
+            </form>
+            <div class="form-text mt-2">Leave weight and reps blank to add the exercise without a set.</div>
+        </div>
+    </div>
+</main>
+
+<div class="rest-timer d-none" id="restTimer">
+    <div>
+        <div class="section-title mb-0">Rest</div>
+        <div class="rest-time" id="restTime">1:30</div>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-primary" type="button" onclick="startRest(90)">Restart</button>
+        <button class="btn btn-sm btn-outline-secondary" type="button" onclick="stopRest()">Stop</button>
+    </div>
+</div>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+<script>
+    let restTimerId = null;
+    let restSeconds = 0;
+
+    function updateRestDisplay() {
+        const m = Math.floor(restSeconds / 60);
+        const s = restSeconds % 60;
+        document.getElementById('restTime').textContent = m + ':' + String(s).padStart(2, '0');
+    }
+
+    function startRest(seconds) {
+        stopRest();
+        restSeconds = seconds || 90;
+        document.getElementById('restTimer').classList.remove('d-none');
+        updateRestDisplay();
+        restTimerId = setInterval(function () {
+            restSeconds--;
+            if (restSeconds <= 0) {
+                stopRest();
+                return;
+            }
+            updateRestDisplay();
+        }, 1000);
+    }
+
+    function stopRest() {
+        if (restTimerId) {
+            clearInterval(restTimerId);
+            restTimerId = null;
+        }
+        document.getElementById('restTimer').classList.add('d-none');
+    }
+</script>
+</body>
+</html>

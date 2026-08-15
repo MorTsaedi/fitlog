@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Exercises')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Exercises</h1>
+            <p class="page-subtitle" th:text="${exercises.size()} + ' exercises in your library'">Your library</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/exercises/new}">+ Add exercise</a>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3" th:if="${!exercises.isEmpty()}">
+        <input type="search" id="exerciseSearch" class="form-control search-input"
+               placeholder="Search by name, muscle, or category…">
+        <select id="muscleFilter" class="form-select filter-select">
+            <option value="">All muscle groups</option>
+            <option th:each="mg : ${muscleGroups}" th:value="${mg}" th:text="${mg.label}">Muscle</option>
+        </select>
+    </div>
+
+    <div class="card" th:if="${!exercises.isEmpty()}">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Exercise</th>
+                    <th>Muscle group</th>
+                    <th>Category</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${exercises}"
+                    th:attr="data-search=${e.name + ' ' + e.muscleGroup.label + ' ' + e.category.label}, data-muscle=${e.muscleGroup}"
+                    data-exercise="">
+                    <td>
+                        <a class="link-plain fw-semibold" th:href="@{/exercises/{id}(id=${e.id})}"
+                           th:text="${e.name}">Name</a>
+                        <div class="text-muted small text-truncate" style="max-width: 320px"
+                             th:if="${e.description}" th:text="${e.description}">Description</div>
+                    </td>
+                    <td th:text="${e.muscleGroup.label}">Muscle</td>
+                    <td><span class="badge badge-soft" th:text="${e.category.label}">Category</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/exercises/{id}(id=${e.id})}">View</a>
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/exercises/{id}/edit(id=${e.id})}">Edit</a>
+                        <form class="d-inline" th:action="@{/exercises/{id}/delete(id=${e.id})}" method="post"
+                              onsubmit="return confirm('Delete this exercise?');">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" th:if="${exercises.isEmpty()}">
+        <div class="empty-state">
+            <span class="empty-icon">📚</span>
+            <h3>No exercises yet</h3>
+            <p>Build your library and reuse it across workouts.</p>
+            <a class="btn btn-primary" th:href="@{/exercises/new}">Add your first exercise</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+<script>
+    (function () {
+        const search = document.getElementById('exerciseSearch');
+        const muscle = document.getElementById('muscleFilter');
+        if (!search || !muscle) return;
+
+        function apply() {
+            const q = search.value.trim().toLowerCase();
+            const m = muscle.value;
+            document.querySelectorAll('[data-exercise]').forEach(function (row) {
+                const haystack = (row.getAttribute('data-search') || '').toLowerCase();
+                const rowMuscle = row.getAttribute('data-muscle') || '';
+                const okSearch = !q || haystack.indexOf(q) !== -1;
+                const okMuscle = !m || rowMuscle === m;
+                row.classList.toggle('d-none', !(okSearch && okMuscle));
+            });
+        }
+
+        search.addEventListener('input', apply);
+        muscle.addEventListener('change', apply);
+    })();
+</script>
+</body>
+</html>

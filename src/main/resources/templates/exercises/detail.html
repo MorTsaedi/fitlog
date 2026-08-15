@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${exercise.name})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-header">
+        <div>
+            <a class="text-decoration-none small" th:href="@{/exercises}">&larr; Back to exercises</a>
+            <h1 class="page-title" th:text="${exercise.name}">Exercise</h1>
+            <p class="page-subtitle" th:if="${exercise.description}" th:text="${exercise.description}">Description</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" th:href="@{/exercises/{id}/edit(id=${exercise.id})}">Edit</a>
+            <form th:action="@{/exercises/{id}/delete(id=${exercise.id})}" method="post"
+                  onsubmit="return confirm('Delete this exercise?');">
+                <button class="btn btn-outline-danger" type="submit">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mb-4">
+        <span class="badge badge-soft" th:text="${exercise.muscleGroup.label}">Muscle</span>
+        <span class="badge badge-soft emerald" th:text="${exercise.category.label}">Category</span>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-4">
+            <div class="stat-card">
+                <span class="stat-icon indigo">🏆</span>
+                <div>
+                    <div class="stat-value mono" th:text="${T(com.fitlog.util.Fmt).num(bestWeight)} + ' kg'">0 kg</div>
+                    <div class="stat-label">Best weight</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-4">
+            <div class="stat-card">
+                <span class="stat-icon emerald">📈</span>
+                <div>
+                    <div class="stat-value mono" th:text="${T(com.fitlog.util.Fmt).num(bestOneRm)} + ' kg'">0 kg</div>
+                    <div class="stat-label">Est. 1RM</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-4">
+            <div class="stat-card">
+                <span class="stat-icon amber">🔁</span>
+                <div>
+                    <div class="stat-value mono" th:text="${totalSets}">0</div>
+                    <div class="stat-label">Sets logged</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card chart-card h-100">
+                <h5 class="card-title fw-bold mb-1">Strength progress</h5>
+                <p class="text-muted small mb-3">Estimated 1-rep max per workout, last 10 sessions.</p>
+                <canvas id="progressChart" th:if="${!chartLabels.isEmpty()}"></canvas>
+                <div class="empty-state" th:if="${chartLabels.isEmpty()}">
+                    <span class="empty-icon">📈</span>
+                    <p class="mb-0">Log this exercise in a workout to see progress.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header">History</div>
+                <div class="card-body p-0" th:if="${!history.isEmpty()}">
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Weight</th>
+                                <th>Reps</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="h : ${history}">
+                                <td class="text-muted small"
+                                    th:text="${#temporals.format(h.workoutDate, 'MMM d, yyyy')}">Date</td>
+                                <td class="mono" th:text="${T(com.fitlog.util.Fmt).num(h.weightKg)} + ' kg'">0 kg</td>
+                                <td class="mono" th:text="${h.reps}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="empty-state py-4" th:if="${history.isEmpty()}">
+                    <span class="empty-icon">🏋️</span>
+                    <p class="mb-0">No sets logged for this exercise yet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" th:if="${!history.isEmpty()}">
+        <div class="card-header">Full set history</div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Workout</th>
+                    <th class="text-end">Weight (kg)</th>
+                    <th class="text-end">Reps</th>
+                    <th class="text-end">Est. 1RM</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${history}">
+                    <td th:text="${#temporals.format(h.workoutDate, 'MMM d, yyyy')}">Date</td>
+                    <td>
+                        <a class="link-plain fw-semibold" th:href="@{/workouts/{id}(id=${h.workoutId})}"
+                           th:text="${h.title}">Workout</a>
+                    </td>
+                    <td class="text-end mono" th:text="${T(com.fitlog.util.Fmt).num(h.weightKg)}">0</td>
+                    <td class="text-end mono" th:text="${h.reps}">0</td>
+                    <td class="text-end mono text-muted"
+                        th:text="${T(com.fitlog.util.Fmt).num(h.reps <= 1 ? h.weightKg : h.weightKg * (1 + h.reps / 30.0))}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: charts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+<script th:inline="javascript">
+    const chartLabels = /*[[${chartLabels}]]*/ [];
+    const chartData = /*[[${chartData}]]*/ [];
+    if (chartLabels.length > 0) {
+        const css = getComputedStyle(document.documentElement);
+        const brand = (css.getPropertyValue('--brand') || '#4f46e5').trim();
+        const accent = (css.getPropertyValue('--accent') || '#10b981').trim();
+        const muted = (css.getPropertyValue('--muted') || '#64748b').trim();
+        const grid = (css.getPropertyValue('--line') || '#e6e9f2').trim();
+
+        const ctx = document.getElementById('progressChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+        gradient.addColorStop(0, brand + '55');
+        gradient.addColorStop(1, brand + '00');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Est. 1RM (kg)',
+                    data: chartData,
+                    borderColor: brand,
+                    backgroundColor: gradient,
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: accent,
+                    pointRadius: 4,
+                    borderWidth: 2.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: muted } },
+                    y: { beginAtZero: true, grid: { color: grid }, ticks: { color: muted, precision: 0 } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

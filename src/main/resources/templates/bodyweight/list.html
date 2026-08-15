@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Body weight')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Body weight</h1>
+            <p class="page-subtitle">Track your weight over time.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-4">
+            <div class="stat-card">
+                <span class="stat-icon indigo">⚖️</span>
+                <div>
+                    <div class="stat-value mono"
+                         th:text="${latest != null ? T(com.fitlog.util.Fmt).num(latest.weightKg) + ' kg' : '—'}">—</div>
+                    <div class="stat-label">Latest</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-4">
+            <div class="stat-card">
+                <span class="stat-icon emerald">📉</span>
+                <div>
+                    <div class="stat-value mono"
+                         th:if="${latest != null and previous != null}"
+                         th:classappend="${latest.weightKg - previous.weightKg <= 0} ? 'text-success' : 'text-danger'"
+                         th:text="${(latest.weightKg - previous.weightKg <= 0 ? '▼ ' : '▲ ') + T(com.fitlog.util.Fmt).num(latest.weightKg - previous.weightKg) + ' kg'}">—</div>
+                    <div class="stat-value mono" th:if="${latest == null or previous == null}">—</div>
+                    <div class="stat-label">Change</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-4">
+            <div class="stat-card">
+                <span class="stat-icon amber">📅</span>
+                <div>
+                    <div class="stat-value mono" th:text="${entries.size()}">0</div>
+                    <div class="stat-label">Entries</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card chart-card h-100">
+                <h5 class="card-title fw-bold mb-1">Weight trend</h5>
+                <p class="text-muted small mb-3">Last 14 entries.</p>
+                <canvas id="weightChart" th:if="${!chartData.isEmpty()}"></canvas>
+                <div class="empty-state" th:if="${chartData.isEmpty()}">
+                    <span class="empty-icon">⚖️</span>
+                    <p class="mb-0">Log your weight to see a trend line.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header">Log weight</div>
+                <div class="card-body">
+                    <form th:action="@{/bodyweight}" th:object="${form}" method="post">
+                        <div class="mb-3">
+                            <label for="weightKg" class="form-label">Weight (kg)</label>
+                            <input type="number" step="0.1" min="1" class="form-control" id="weightKg"
+                                   th:field="*{weightKg}" placeholder="e.g. 82.5" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('weightKg')}"
+                                 th:errors="*{weightKg}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="recordedOn" class="form-label">Date</label>
+                            <input type="date" class="form-control" id="recordedOn" th:field="*{recordedOn}">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('recordedOn')}"
+                                 th:errors="*{recordedOn}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="note" class="form-label">Note <span class="text-muted fw-normal">— optional</span></label>
+                            <input type="text" class="form-control" id="note" th:field="*{note}"
+                                   placeholder="e.g. morning, fasted">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('note')}"
+                                 th:errors="*{note}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Log weight</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" th:if="${!entries.isEmpty()}">
+        <div class="card-header">History</div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th class="text-end">Weight (kg)</th>
+                    <th>Note</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${entries}">
+                    <td th:text="${#temporals.format(e.recordedOn, 'MMM d, yyyy')}">Date</td>
+                    <td class="text-end mono fw-semibold" th:text="${T(com.fitlog.util.Fmt).num(e.weightKg)}">0</td>
+                    <td class="text-muted" th:text="${e.note ?: '—'}">Note</td>
+                    <td class="text-end">
+                        <form class="d-inline" th:action="@{/bodyweight/{id}/delete(id=${e.id})}" method="post"
+                              onsubmit="return confirm('Delete this entry?');">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: charts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+<script th:inline="javascript">
+    const chartLabels = /*[[${chartLabels}]]*/ [];
+    const chartData = /*[[${chartData}]]*/ [];
+    if (chartLabels.length > 0) {
+        const css = getComputedStyle(document.documentElement);
+        const accent = (css.getPropertyValue('--accent') || '#10b981').trim();
+        const muted = (css.getPropertyValue('--muted') || '#64748b').trim();
+        const grid = (css.getPropertyValue('--line') || '#e6e9f2').trim();
+
+        new Chart(document.getElementById('weightChart'), {
+            type: 'line',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Body weight (kg)',
+                    data: chartData,
+                    borderColor: accent,
+                    backgroundColor: accent + '22',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    borderWidth: 2.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: muted } },
+                    y: { grid: { color: grid }, ticks: { color: muted, precision: 1 } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

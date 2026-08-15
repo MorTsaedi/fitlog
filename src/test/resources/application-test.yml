@@ -1,0 +1,7 @@
+# Isolated test profile: in-memory H2 so tests never touch the dev file DB
+# (./data/fitlog) and always start from a clean schema.
+spring:
+  datasource:
+    url: jdbc:h2:mem:fitlog;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""

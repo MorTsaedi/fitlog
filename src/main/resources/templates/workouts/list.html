@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Workouts')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Workouts</h1>
+            <p class="page-subtitle">Your training history, at a glance.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/workouts/new}">+ Log workout</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span class="stat-icon indigo">🏋️</span>
+                <div>
+                    <div class="stat-value mono" th:text="${totalWorkouts}">0</div>
+                    <div class="stat-label">Workouts</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span class="stat-icon emerald">⚖️</span>
+                <div>
+                    <div class="stat-value mono" th:text="${T(com.fitlog.util.Fmt).num(totalVolume)} + ' kg'">0 kg</div>
+                    <div class="stat-label">Total volume</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span class="stat-icon amber">🔁</span>
+                <div>
+                    <div class="stat-value mono" th:text="${totalSets}">0</div>
+                    <div class="stat-label">Total sets</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span class="stat-icon rose">📊</span>
+                <div>
+                    <div class="stat-value mono"
+                         th:text="${T(com.fitlog.util.Fmt).num(totalWorkouts == 0 ? 0 : totalVolume / totalWorkouts)} + ' kg'">0 kg</div>
+                    <div class="stat-label">Avg volume</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3" th:if="${!workouts.isEmpty()}">
+        <div class="section-title mb-0">History</div>
+        <input type="search" id="workoutSearch" class="form-control form-control-sm search-input"
+               placeholder="Search workouts…">
+    </div>
+
+    <div class="card" th:if="${!workouts.isEmpty()}">
+        <a class="workout-item" th:each="w : ${workouts}"
+           th:href="@{/workouts/{id}(id=${w.id})}"
+           th:attr="data-search=${w.title}"
+           data-workout="">
+            <div class="day-chip">
+                <div class="day" th:text="${#temporals.day(w.workoutDate)}">1</div>
+                <div class="mon" th:text="${#temporals.monthNameShort(w.workoutDate)}">Jan</div>
+            </div>
+            <div class="flex-fill">
+                <div class="fw-semibold" th:text="${w.title}">Workout</div>
+                <div class="text-muted small"
+                     th:text="${#temporals.format(w.workoutDate, 'EEEE, MMMM d, yyyy')}">Date</div>
+            </div>
+            <div class="text-end">
+                <div class="fw-semibold" th:text="${w.workoutExercises.size()} + ' exercises'">0 exercises</div>
+                <div class="text-muted small mono"
+                     th:text="${T(com.fitlog.util.Fmt).num(w.totalVolume())} + ' kg'">0 kg</div>
+            </div>
+        </a>
+    </div>
+
+    <div class="card" th:if="${workouts.isEmpty()}">
+        <div class="empty-state">
+            <span class="empty-icon">💪</span>
+            <h3>No workouts yet</h3>
+            <p>Log your first session and start building momentum.</p>
+            <a class="btn btn-primary" th:href="@{/workouts/new}">Log your first workout</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+<script>
+    window.FitLog.bindSearch('workoutSearch', '[data-workout]');
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: fitlog
+      POSTGRES_USER: fitlog
+      POSTGRES_PASSWORD: fitlog
+    ports:
+      - "5432:5432"
+    volumes:
+      - fitlog_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fitlog -d fitlog"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  fitlog_pgdata:

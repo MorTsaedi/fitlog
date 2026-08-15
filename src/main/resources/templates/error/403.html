@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Forbidden')}"></head>
+<body>
+<main class="container d-flex flex-column justify-content-center align-items-center text-center" style="min-height: 90vh">
+    <span class="brand-mark mb-4" style="width: 56px; height: 56px; font-size: 26px">🏋️</span>
+    <h1 class="display-3 fw-bold">403</h1>
+    <p class="lead text-muted mb-4">You don't have permission to view this page.</p>
+    <a class="btn btn-primary px-4" th:href="@{/}">Back to dashboard</a>
+</main>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+</body>
+</html>

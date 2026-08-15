@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Hey, <span th:text="${#authentication.principal.displayName}">there</span> 👋</h1>
+            <p class="page-subtitle">Here's how your training is going.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/workouts/new}">+ Log workout</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span class="stat-icon indigo">🏋️</span>
+                <div>
+                    <div class="stat-value mono" th:text="${stats.totalWorkouts}">0</div>
+                    <div class="stat-label">Total workouts</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span class="stat-icon emerald">⚖️</span>
+                <div>
+                    <div class="stat-value mono" th:text="${T(com.fitlog.util.Fmt).num(stats.totalVolume)} + ' kg'">0 kg</div>
+                    <div class="stat-label">Total volume</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span class="stat-icon amber">🔁</span>
+                <div>
+                    <div class="stat-value mono" th:text="${stats.totalSets}">0</div>
+                    <div class="stat-label">Total sets</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span class="stat-icon rose">📚</span>
+                <div>
+                    <div class="stat-value mono" th:text="${stats.exerciseCount}">0</div>
+                    <div class="stat-label">Exercises</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card chart-card h-100">
+                <h5 class="card-title fw-bold mb-1">Training volume</h5>
+                <p class="text-muted small mb-3">Total volume per workout, last 10 sessions.</p>
+                <canvas id="volumeChart" th:if="${!stats.volumeLabels.isEmpty()}"></canvas>
+                <div class="empty-state" th:if="${stats.volumeLabels.isEmpty()}">
+                    <span class="empty-icon">📈</span>
+                    <h3>No data yet</h3>
+                    <p>Log your first workout to see your volume chart.</p>
+                    <a class="btn btn-primary" th:href="@{/workouts/new}">Log a workout</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">Top lifts</div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0" th:if="${!stats.topLifts.isEmpty()}">
+                        <li class="d-flex justify-content-between align-items-center py-2"
+                            th:each="lift : ${stats.topLifts}">
+                            <span class="fw-semibold" th:text="${lift.exerciseName}">Exercise</span>
+                            <span class="badge badge-soft emerald mono"
+                                  th:text="${T(com.fitlog.util.Fmt).num(lift.maxWeight)} + ' kg'">0 kg</span>
+                        </li>
+                    </ul>
+                    <div class="empty-state py-4" th:if="${stats.topLifts.isEmpty()}">
+                        <span class="empty-icon">🏆</span>
+                        <p class="mb-0">Your personal records will appear here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-4 mb-3">
+                        <div>
+                            <div class="stat-value mono" th:text="${stats.currentStreak}">0</div>
+                            <div class="stat-label">🔥 Day streak</div>
+                        </div>
+                        <div>
+                            <div class="stat-value mono" th:text="${stats.thisWeekWorkouts}">0</div>
+                            <div class="stat-label">Workouts this week</div>
+                        </div>
+                        <div>
+                            <div class="stat-value mono"
+                                 th:text="${T(com.fitlog.util.Fmt).num(stats.thisWeekVolume)} + ' kg'">0 kg</div>
+                            <div class="stat-label">Volume this week</div>
+                        </div>
+                    </div>
+                    <p class="section-title">Activity</p>
+                    <div class="heatmap" role="img" aria-label="Training activity over the last 16 weeks">
+                        <div class="heatmap-col" th:each="week : ${stats.heatmapWeeks}">
+                            <div class="heatmap-cell" th:each="day : ${week}"
+                                 th:classappend="${day.count > 0} ? 'active' : ''"
+                                 th:attr="title=${#temporals.format(day.date, 'MMM d, yyyy') + ' · ' + day.count + ' workout(s)'}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card chart-card h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h5 class="card-title fw-bold mb-0">Body weight</h5>
+                        <p class="text-muted small mb-0" th:if="${latestWeight != null}"
+                           th:text="'Latest: ' + T(com.fitlog.util.Fmt).num(latestWeight.weightKg) + ' kg'">Latest</p>
+                    </div>
+                    <a class="btn btn-outline-secondary btn-sm" th:href="@{/bodyweight}">Log weight</a>
+                </div>
+                <div th:if="${latestWeight != null and previousWeight != null}" class="mb-2">
+                    <span class="small fw-semibold"
+                          th:classappend="${latestWeight.weightKg - previousWeight.weightKg <= 0} ? 'text-success' : 'text-danger'"
+                          th:text="${(latestWeight.weightKg - previousWeight.weightKg <= 0 ? '▼ ' : '▲ ') + T(com.fitlog.util.Fmt).num(latestWeight.weightKg - previousWeight.weightKg) + ' kg vs last'}">change</span>
+                </div>
+                <canvas id="weightChart" th:if="${!weightData.isEmpty()}"></canvas>
+                <div class="empty-state py-4" th:if="${weightData.isEmpty()}">
+                    <span class="empty-icon">⚖️</span>
+                    <p class="mb-0">Track your body weight to see trends.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Recent workouts</span>
+            <a th:href="@{/workouts}" class="text-decoration-none">View all</a>
+        </div>
+        <div th:if="${!stats.recentWorkouts.isEmpty()}">
+            <a class="workout-item" th:each="w : ${stats.recentWorkouts}"
+               th:href="@{/workouts/{id}(id=${w.id})}">
+                <div class="day-chip">
+                    <div class="day" th:text="${#temporals.day(w.workoutDate)}">1</div>
+                    <div class="mon" th:text="${#temporals.monthNameShort(w.workoutDate)}">Jan</div>
+                </div>
+                <div class="flex-fill">
+                    <div class="fw-semibold" th:text="${w.title}">Workout</div>
+                    <div class="text-muted small"
+                         th:text="${w.workoutExercises.size()} + ' exercises'">0 exercises</div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-semibold mono"
+                         th:text="${T(com.fitlog.util.Fmt).num(w.totalVolume())} + ' kg'">0 kg</div>
+                </div>
+            </a>
+        </div>
+        <div class="empty-state" th:if="${stats.recentWorkouts.isEmpty()}">
+            <span class="empty-icon">💪</span>
+            <h3>No workouts yet</h3>
+            <p>Your training journey starts here.</p>
+            <a class="btn btn-primary" th:href="@{/workouts/new}">Log your first workout</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: charts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+<script th:inline="javascript">
+    const css = getComputedStyle(document.documentElement);
+    const brand = (css.getPropertyValue('--brand') || '#4f46e5').trim();
+    const accent = (css.getPropertyValue('--accent') || '#10b981').trim();
+    const muted = (css.getPropertyValue('--muted') || '#64748b').trim();
+    const grid = (css.getPropertyValue('--line') || '#e6e9f2').trim();
+
+    const volumeLabels = /*[[${stats.volumeLabels}]]*/ [];
+    const volumeData = /*[[${stats.volumeData}]]*/ [];
+    if (volumeLabels.length > 0) {
+        new Chart(document.getElementById('volumeChart'), {
+            type: 'bar',
+            data: {
+                labels: volumeLabels,
+                datasets: [{
+                    label: 'Volume (kg)',
+                    data: volumeData,
+                    backgroundColor: brand,
+                    borderRadius: 6,
+                    maxBarThickness: 42
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: muted } },
+                    y: { beginAtZero: true, grid: { color: grid }, ticks: { color: muted, precision: 0 } }
+                }
+            }
+        });
+    }
+
+    const weightLabels = /*[[${weightLabels}]]*/ [];
+    const weightData = /*[[${weightData}]]*/ [];
+    if (weightLabels.length > 0) {
+        new Chart(document.getElementById('weightChart'), {
+            type: 'line',
+            data: {
+                labels: weightLabels,
+                datasets: [{
+                    label: 'Body weight (kg)',
+                    data: weightData,
+                    borderColor: accent,
+                    backgroundColor: accent + '22',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 3,
+                    borderWidth: 2.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: muted } },
+                    y: { grid: { color: grid }, ticks: { color: muted, precision: 1 } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

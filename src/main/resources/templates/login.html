@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Sign in')}"></head>
+<body>
+<div class="auth-shell">
+    <aside class="auth-panel">
+        <div>
+            <a class="navbar-brand d-flex align-items-center gap-2 mb-4" th:href="@{/}">
+                <span class="brand-mark">🏋️</span>
+                <span class="brand-name">FitLog</span>
+            </a>
+            <h1>Track every rep.<br>See real progress.</h1>
+            <ul class="feature-list">
+                <li><span>✅</span> Log workouts, sets, and volume in seconds</li>
+                <li><span>📈</span> Visualize progress and personal records</li>
+                <li><span>📚</span> Keep your own exercise library</li>
+            </ul>
+        </div>
+        <div class="text-muted small">© 2026 FitLog</div>
+    </aside>
+
+    <main class="flex-fill d-flex align-items-center p-4">
+        <div class="auth-card">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="fw-bold mb-1">Welcome back</h2>
+                <p class="text-muted mb-4">Sign in to continue your training.</p>
+
+                <div th:if="${param.logout}" class="alert alert-success py-2">You have been signed out.</div>
+                <div th:if="${param.error}" class="alert alert-danger py-2">Invalid email or password.</div>
+                <div th:if="${param.registered}" class="alert alert-success py-2">Account created. Please sign in.</div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="username" name="username" required autofocus
+                               placeholder="you@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required
+                               placeholder="Your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Sign in</button>
+                </form>
+
+                <p class="text-center mt-4 mb-0">No account? <a th:href="@{/register}">Create one</a></p>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:replace="~{fragments :: app}"></script>
+</body>
+</html>
