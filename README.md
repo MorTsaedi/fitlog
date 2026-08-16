@@ -2,6 +2,8 @@
 
 **A production-quality workout tracker built with Spring Boot.**
 
+![terminal](https://i.ibb.co/4n3m1yGv/Screenshot-2026-08-16-at-05-03-15.png)
+
 FitLog is a full-stack web application for logging strength training: plan
 routines, log workouts set-by-set, track body weight, and visualize progress
 with charts and personal records. It is designed and engineered the way a
